@@ -10,6 +10,12 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ReportsController;
 
+use App\Http\Controllers\Portal\PortalDashboardController;
+use App\Http\Controllers\Portal\PortalCourseController;
+use App\Http\Controllers\Portal\PortalProfileController;
+use App\Http\Controllers\StudentAccountController;
+use App\Http\Middleware\EnsureUserIsStudent;
+
 use App\Http\Middleware\EnsureUserIsAdmin;
 
 
@@ -27,6 +33,19 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 
 });
+
+
+// Student portal
+Route::middleware(['auth', EnsureUserIsStudent::class])
+    ->prefix('portal')
+    ->name('portal.')
+    ->group(function () {
+        Route::get('/', [PortalDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/courses', [PortalCourseController::class, 'index'])->name('courses');
+        Route::get('/profile', [PortalProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [PortalProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [PortalProfileController::class, 'updatePassword'])->name('profile.password');
+    });
 
 
 // ==========================================
@@ -74,5 +93,8 @@ Route::middleware(['auth', EnsureUserIsAdmin::class])->group(function () {
 
     Route::get('/reports/export/students', [ReportsController::class, 'exportStudents'])
         ->name('reports.students.export');
+
+    Route::post('/students/{student}/account', [StudentAccountController::class, 'store'])
+    ->name('students.account.store');
 
 });
