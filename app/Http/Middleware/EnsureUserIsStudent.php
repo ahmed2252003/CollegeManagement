@@ -13,15 +13,14 @@ class EnsureUserIsStudent
      *
      * @param  Closure(Request): (Response)  $next
      */
-
     public function handle(Request $request, Closure $next): Response
-{
-    $user = $request->user();
+    {
+        $user = $request->user();
 
-    if (! $user?->isStudent() || $user->student?->status !== 'active') {
-        abort(403, 'Student access required.');
+        if (! $user?->isStudent() || $user->student?->status !== 'active') {
+            abort(403, 'Student access required.');
+        }
+
+        return $next($request);
     }
-
-    return $next($request);
-}
 }

@@ -28,7 +28,7 @@ return new class extends Migration
                 'student_id',
                 'course_id',
                 'semester',
-                'academic_year'
+                'academic_year',
             ], 'unique_student_course_enrollment');
 
             $table->timestamps();

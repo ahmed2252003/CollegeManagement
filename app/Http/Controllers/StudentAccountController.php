@@ -47,9 +47,9 @@ class StudentAccountController extends Controller
         }
 
         // 6. Create the student user account
-        $user = new User();
+        $user = new User;
 
-        $user->name = $student->first_name . ' ' . $student->last_name;
+        $user->name = $student->first_name.' '.$student->last_name;
         $user->email = $student->email;
         $user->password = Hash::make($validated['password']);
 

@@ -44,7 +44,7 @@ class StudentController extends Controller
     /** Show the student creation form. */
     public function create(): View
     {
-        $student = new Student();
+        $student = new Student;
         $departments = Department::orderBy('name')->get();
 
         return view('students.create', compact('student', 'departments'));
@@ -113,8 +113,8 @@ class StudentController extends Controller
         $emailRule = 'unique:students,email';
 
         if ($student) {
-            $studentNumberRule .= ',' . $student->id;
-            $emailRule .= ',' . $student->id;
+            $studentNumberRule .= ','.$student->id;
+            $emailRule .= ','.$student->id;
         }
 
         return [
