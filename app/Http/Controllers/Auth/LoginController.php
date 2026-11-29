@@ -23,10 +23,29 @@ class LoginController extends Controller
         ]);
 
         // Only accounts explicitly marked as administrators may sign in here.
-        $credentials['is_admin'] = true;
+        // $credentials['is_admin'] = true;
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
+            $user = $request->user();
+
+            if ($user->is_admin) {
+                return redirect()->intended(route('dashboard'));
+            }
+
+            if ($user->isStudent() && $user->student->status === 'active') {
+                return redirect()->route('portal.dashboard');
+            }
+
+            // Account without authorization
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors([
+                'email' => 'This account has no access.',
+            ])->onlyInput('email');
 
             return redirect()->intended(route('dashboard'));
         }
