@@ -89,4 +89,103 @@
             </table>
         </div>
     </section>
+
+        {{-- Student Portal Account --}}
+    <section class="panel-card mt-4">
+        <h2 class="panel-heading">Student Portal Account</h2>
+        <p class="panel-subtitle">
+            Manage this student's access to the student portal.
+        </p>
+
+        @if ($student->user)
+            <div class="alert alert-success">
+                <strong>Portal account already exists.</strong>
+            </div>
+
+            <div class="mb-2">
+                <strong>Account name:</strong>
+                {{ $student->user->name }}
+            </div>
+
+            <div>
+                <strong>Login email:</strong>
+                {{ $student->user->email }}
+            </div>
+        @else
+            @if ($errors->has('account'))
+                <div class="alert alert-danger">
+                    {{ $errors->first('account') }}
+                </div>
+            @endif
+
+            @if ($errors->has('email'))
+                <div class="alert alert-danger">
+                    {{ $errors->first('email') }}
+                </div>
+            @endif
+
+            <p class="text-muted small">
+                This student does not have a portal account yet.
+            </p>
+
+            <form
+                action="{{ route('students.account.store', $student) }}"
+                method="POST"
+            >
+                @csrf
+
+                <div class="mb-3">
+                    <label class="form-label">Student Email</label>
+                    <input
+                        type="email"
+                        class="form-control"
+                        value="{{ $student->email }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        class="form-control"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                    >
+
+                    @error('password')
+                        <div class="text-danger small mt-1">
+                            {{ $message }}
+                        </div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="password_confirmation" class="form-label">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password_confirmation"
+                        id="password_confirmation"
+                        class="form-control"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Create Student Account
+                </button>
+            </form>
+        @endif
+    </section>
 @endsection
