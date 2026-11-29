@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Administrator Login | CollegeMS</title>
+    <h1>Sign in to CollegeMS</h1>
+    <p class="intro">
+        Authorized administrators and active students can sign in to access their college accounts.
+    </p>
     <style>
         :root {
             --navy: #17243b;
@@ -163,8 +166,8 @@
         </form>
 
         <p class="security-note">
-            Administrator access only.<br>
-            Accounts are created by the system administrator.
+            Access is limited to authorized administrators and active students.<br>
+            Student accounts are created by the system administrator.
         </p>
     </main>
 </body>

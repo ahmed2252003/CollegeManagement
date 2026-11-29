@@ -310,4 +310,104 @@ class StudentManagementTest extends TestCase
             'id' => $student->id,
         ]);
     }
+
+    public function test_admin_can_update_linked_student_email_and_portal_account(): void
+    {
+        $this->signInAdmin();
+
+        $department = $this->makeDepartment();
+        $student = $this->makeStudent($department);
+
+        $user = User::factory()->create([
+            'email' => $student->email,
+        ]);
+
+        $user->forceFill([
+            'student_id' => $student->id,
+        ])->save();
+
+        $updatedData = $this->studentData($department, [
+            'first_name' => 'Alexandra',
+            'email' => 'alexandra@example.com',
+        ]);
+
+        $this->put(route('students.update', $student), $updatedData)
+            ->assertRedirect(route('students.show', $student));
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'email' => 'alexandra@example.com',
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'email' => 'alexandra@example.com',
+            'name' => 'Alexandra Morgan',
+        ]);
+    }
+
+    public function test_admin_cannot_change_student_email_to_an_existing_user_email(): void
+    {
+        $this->signInAdmin();
+
+        $department = $this->makeDepartment();
+        $student = $this->makeStudent($department);
+
+        $linkedUser = User::factory()->create([
+            'email' => $student->email,
+        ]);
+
+        $linkedUser->forceFill([
+            'student_id' => $student->id,
+        ])->save();
+
+        User::factory()->create([
+            'email' => 'already-used@example.com',
+        ]);
+
+        $updatedData = $this->studentData($department, [
+            'email' => 'already-used@example.com',
+        ]);
+
+        $this->put(route('students.update', $student), $updatedData)
+            ->assertSessionHasErrors('email');
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'email' => $student->email,
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $linkedUser->id,
+            'email' => $student->email,
+        ]);
+    }
+
+    public function test_deleting_student_also_deletes_linked_portal_account(): void
+    {
+        $this->signInAdmin();
+
+        $department = $this->makeDepartment();
+        $student = $this->makeStudent($department);
+
+        $user = User::factory()->create([
+            'email' => $student->email,
+        ]);
+
+        $user->forceFill([
+            'student_id' => $student->id,
+        ])->save();
+
+        $this->delete(route('students.destroy', $student))
+            ->assertRedirect(route('students.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('students', [
+            'id' => $student->id,
+        ]);
+
+        $this->assertDatabaseMissing('users', [
+            'id' => $user->id,
+        ]);
+    }
 }

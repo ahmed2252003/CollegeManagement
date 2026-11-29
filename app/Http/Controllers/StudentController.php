@@ -6,6 +6,8 @@ use App\Models\Department;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StudentController extends Controller
@@ -83,7 +85,16 @@ class StudentController extends Controller
     {
         $validated = $request->validate($this->rules($student));
 
-        $student->update($validated);
+        DB::transaction(function () use ($student, $validated): void {
+            $student->update($validated);
+
+            if ($user = $student->user) {
+                $user->update([
+                    'name' => $validated['first_name'].' '.$validated['last_name'],
+                    'email' => $validated['email'],
+                ]);
+            }
+        });
 
         return redirect()
             ->route('students.show', $student)
@@ -99,30 +110,36 @@ class StudentController extends Controller
                 ->with('error', 'This student has course enrollments and cannot be deleted. Remove or reassign the enrollments first.');
         }
 
-        $student->delete();
+        DB::transaction(function () use ($student): void {
+            $student->user()->delete();
+            $student->delete();
+        });
 
         return redirect()
             ->route('students.index')
-            ->with('success', 'Student deleted successfully.');
+            ->with('success', 'Student and any linked portal account deleted successfully.');
     }
 
     /** Validation rules shared by create and update. */
     private function rules(?Student $student = null): array
     {
-        $studentNumberRule = 'unique:students,student_number';
-        $emailRule = 'unique:students,email';
-
-        if ($student) {
-            $studentNumberRule .= ','.$student->id;
-            $emailRule .= ','.$student->id;
-        }
-
         return [
             'department_id' => ['required', 'integer', 'exists:departments,id'],
-            'student_number' => ['required', 'string', 'max:30', $studentNumberRule],
+            'student_number' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('students', 'student_number')->ignore($student?->id),
+            ],
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', $emailRule],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('students', 'email')->ignore($student?->id),
+                Rule::unique('users', 'email')->ignore($student?->user?->id),
+            ],
             'phone' => ['nullable', 'string', 'max:30'],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
             'address' => ['nullable', 'string', 'max:2000'],
