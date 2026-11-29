@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\Department;
-use App\Models\Student;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\Enrollment;
+use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -34,7 +34,7 @@ class ReportsManagementTest extends TestCase
         return Department::create([
             'name' => $name,
             'code' => $code,
-            'description' => $name . ' Department',
+            'description' => $name.' Department',
         ]);
     }
 
@@ -49,7 +49,7 @@ class ReportsManagementTest extends TestCase
             'student_number' => $number,
             'first_name' => 'Alex',
             'last_name' => 'Morgan',
-            'email' => strtolower($number) . '@example.com',
+            'email' => strtolower($number).'@example.com',
             'phone' => '0590000001',
             'status' => 'active',
         ], $overrides));
@@ -85,7 +85,6 @@ class ReportsManagementTest extends TestCase
             'enrolled_at' => '2026-09-01',
         ], $overrides));
     }
-
 
     // 1. Admin can view reports and aggregated statistics.
     public function test_admin_can_view_reports_and_statistics(): void
@@ -161,7 +160,6 @@ class ReportsManagementTest extends TestCase
             });
     }
 
-
     // 2. Admin can filter report enrollments.
     public function test_admin_can_filter_report_enrollments(): void
     {
@@ -217,7 +215,6 @@ class ReportsManagementTest extends TestCase
             );
     }
 
-
     // 3. Invalid report filters are rejected.
     public function test_invalid_report_filters_are_rejected(): void
     {
@@ -238,7 +235,6 @@ class ReportsManagementTest extends TestCase
                 'date_to',
             ]);
     }
-
 
     // 4. Admin can export students as CSV.
     // Also checks CSV formula-injection protection.
@@ -273,7 +269,6 @@ class ReportsManagementTest extends TestCase
 
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
 
-
         $csvWithoutBom = substr($csv, 3);
         $headerLine = strtok($csvWithoutBom, "\r\n");
 
@@ -291,7 +286,6 @@ class ReportsManagementTest extends TestCase
             'Registered At',
         ], $header);
 
-
         $this->assertStringContainsString(
             'alex@example.com',
             $csv
@@ -302,7 +296,6 @@ class ReportsManagementTest extends TestCase
             $csv
         );
     }
-
 
     // 5. Student CSV respects search and department filters.
     public function test_student_csv_export_respects_filters(): void
@@ -349,7 +342,6 @@ class ReportsManagementTest extends TestCase
         );
     }
 
-
     // 6. Admin can export enrollments as CSV.
     public function test_admin_can_export_enrollments_as_csv(): void
     {
@@ -377,7 +369,6 @@ class ReportsManagementTest extends TestCase
 
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
 
-
         $csvWithoutBom = substr($csv, 3);
         $headerLine = strtok($csvWithoutBom, "\r\n");
 
@@ -398,7 +389,6 @@ class ReportsManagementTest extends TestCase
             'Enrolled At',
         ], $header);
 
-
         $this->assertStringContainsString(
             'STU-001',
             $csv
@@ -414,7 +404,6 @@ class ReportsManagementTest extends TestCase
             $csv
         );
     }
-
 
     // 7. Enrollment CSV respects report filters.
     public function test_enrollment_csv_export_respects_filters(): void
@@ -464,7 +453,6 @@ class ReportsManagementTest extends TestCase
         );
     }
 
-
     // 8. Guests cannot access reports or exports.
     public function test_guest_cannot_access_reports_or_exports(): void
     {
@@ -477,7 +465,6 @@ class ReportsManagementTest extends TestCase
         $this->get(route('reports.enrollments.export'))
             ->assertRedirect(route('login'));
     }
-
 
     // 9. Non-admin users cannot access reports or exports.
     public function test_non_admin_cannot_access_reports_or_exports(): void

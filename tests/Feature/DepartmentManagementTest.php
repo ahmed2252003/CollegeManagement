@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Course;
 use App\Models\Department;
 use App\Models\Student;
-use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -63,7 +63,6 @@ class DepartmentManagementTest extends TestCase
         ]);
     }
 
-
     // 1. Admin can view department list.
     public function test_admin_can_view_department_list(): void
     {
@@ -76,7 +75,6 @@ class DepartmentManagementTest extends TestCase
             ->assertSee('Computer Science')
             ->assertSee('CS');
     }
-
 
     // 2. Admin can search departments by name or code.
 
@@ -103,7 +101,6 @@ class DepartmentManagementTest extends TestCase
             });
     }
 
-
     // 3. Admin can open department creation form.
     public function test_admin_can_open_department_creation_form(): void
     {
@@ -112,7 +109,6 @@ class DepartmentManagementTest extends TestCase
         $this->get(route('departments.create'))
             ->assertOk();
     }
-
 
     // 4. Admin can create a department.
     public function test_admin_can_create_department(): void
@@ -133,7 +129,6 @@ class DepartmentManagementTest extends TestCase
         ]);
     }
 
-
     // 5. Admin can view department details and relationships.
     public function test_admin_can_view_department_details(): void
     {
@@ -152,7 +147,6 @@ class DepartmentManagementTest extends TestCase
             });
     }
 
-
     // 6. Admin can open department editing form.
     public function test_admin_can_open_department_edit_form(): void
     {
@@ -164,7 +158,6 @@ class DepartmentManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Computer Science');
     }
-
 
     // 7. Admin can update a department.
     public function test_admin_can_update_department(): void
@@ -192,7 +185,6 @@ class DepartmentManagementTest extends TestCase
         ]);
     }
 
-
     // 8. Duplicate department names are rejected.
     public function test_duplicate_department_name_is_rejected(): void
     {
@@ -210,7 +202,6 @@ class DepartmentManagementTest extends TestCase
         $this->assertDatabaseCount('departments', 1);
     }
 
-
     // 9. Duplicate department codes are rejected.
     public function test_duplicate_department_code_is_rejected(): void
     {
@@ -227,7 +218,6 @@ class DepartmentManagementTest extends TestCase
 
         $this->assertDatabaseCount('departments', 1);
     }
-
 
     // 10. Department with assigned students cannot be deleted.
     public function test_department_with_students_cannot_be_deleted(): void
@@ -249,7 +239,6 @@ class DepartmentManagementTest extends TestCase
         ]);
     }
 
-
     // 11. Department with assigned courses cannot be deleted.
     public function test_department_with_courses_cannot_be_deleted(): void
     {
@@ -269,7 +258,6 @@ class DepartmentManagementTest extends TestCase
             'id' => $department->id,
         ]);
     }
-
 
     // 12. Empty department can be deleted.
     public function test_admin_can_delete_empty_department(): void

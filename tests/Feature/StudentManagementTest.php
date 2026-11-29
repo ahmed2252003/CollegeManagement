@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\Department;
-use App\Models\Student;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\Enrollment;
+use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,7 +64,6 @@ class StudentManagementTest extends TestCase
         );
     }
 
-
     // 1. Test student listing.
     public function test_admin_can_view_student_list(): void
     {
@@ -80,7 +79,6 @@ class StudentManagementTest extends TestCase
             ->assertSee('Morgan');
     }
 
-
     // 2. Test student creation form.
     public function test_admin_can_open_student_creation_form(): void
     {
@@ -92,7 +90,6 @@ class StudentManagementTest extends TestCase
             ->assertOk()
             ->assertSee($department->name);
     }
-
 
     // 3. Test creating a student.
     public function test_admin_can_create_student(): void
@@ -123,7 +120,6 @@ class StudentManagementTest extends TestCase
         ]);
     }
 
-
     // 4. Test displaying a student profile.
     public function test_admin_can_view_student_profile(): void
     {
@@ -138,7 +134,6 @@ class StudentManagementTest extends TestCase
             ->assertSee('Alex')
             ->assertSee('Morgan');
     }
-
 
     // 5. Test updating a student.
     public function test_admin_can_update_student(): void
@@ -171,7 +166,6 @@ class StudentManagementTest extends TestCase
         ]);
     }
 
-
     // 6. Test duplicate student number prevention.
     public function test_duplicate_student_number_is_rejected(): void
     {
@@ -197,7 +191,6 @@ class StudentManagementTest extends TestCase
         $this->assertDatabaseCount('students', 1);
     }
 
-
     // 7. Test duplicate email prevention.
     public function test_duplicate_student_email_is_rejected(): void
     {
@@ -222,7 +215,6 @@ class StudentManagementTest extends TestCase
 
         $this->assertDatabaseCount('students', 1);
     }
-
 
     // 8. Test searching and filtering students.
     public function test_admin_can_search_and_filter_students(): void
@@ -262,7 +254,6 @@ class StudentManagementTest extends TestCase
             ->assertDontSee('alex2@example.com');
     }
 
-
     // 9. Students with enrollments cannot be deleted.
     public function test_student_with_enrollments_cannot_be_deleted(): void
     {
@@ -300,7 +291,6 @@ class StudentManagementTest extends TestCase
         ]);
     }
 
-
     // 10. Students without enrollments can be deleted.
     public function test_admin_can_delete_student_without_enrollments(): void
     {
@@ -318,6 +308,106 @@ class StudentManagementTest extends TestCase
 
         $this->assertDatabaseMissing('students', [
             'id' => $student->id,
+        ]);
+    }
+
+    public function test_admin_can_update_linked_student_email_and_portal_account(): void
+    {
+        $this->signInAdmin();
+
+        $department = $this->makeDepartment();
+        $student = $this->makeStudent($department);
+
+        $user = User::factory()->create([
+            'email' => $student->email,
+        ]);
+
+        $user->forceFill([
+            'student_id' => $student->id,
+        ])->save();
+
+        $updatedData = $this->studentData($department, [
+            'first_name' => 'Alexandra',
+            'email' => 'alexandra@example.com',
+        ]);
+
+        $this->put(route('students.update', $student), $updatedData)
+            ->assertRedirect(route('students.show', $student));
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'email' => 'alexandra@example.com',
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'email' => 'alexandra@example.com',
+            'name' => 'Alexandra Morgan',
+        ]);
+    }
+
+    public function test_admin_cannot_change_student_email_to_an_existing_user_email(): void
+    {
+        $this->signInAdmin();
+
+        $department = $this->makeDepartment();
+        $student = $this->makeStudent($department);
+
+        $linkedUser = User::factory()->create([
+            'email' => $student->email,
+        ]);
+
+        $linkedUser->forceFill([
+            'student_id' => $student->id,
+        ])->save();
+
+        User::factory()->create([
+            'email' => 'already-used@example.com',
+        ]);
+
+        $updatedData = $this->studentData($department, [
+            'email' => 'already-used@example.com',
+        ]);
+
+        $this->put(route('students.update', $student), $updatedData)
+            ->assertSessionHasErrors('email');
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'email' => $student->email,
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $linkedUser->id,
+            'email' => $student->email,
+        ]);
+    }
+
+    public function test_deleting_student_also_deletes_linked_portal_account(): void
+    {
+        $this->signInAdmin();
+
+        $department = $this->makeDepartment();
+        $student = $this->makeStudent($department);
+
+        $user = User::factory()->create([
+            'email' => $student->email,
+        ]);
+
+        $user->forceFill([
+            'student_id' => $student->id,
+        ])->save();
+
+        $this->delete(route('students.destroy', $student))
+            ->assertRedirect(route('students.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('students', [
+            'id' => $student->id,
+        ]);
+
+        $this->assertDatabaseMissing('users', [
+            'id' => $user->id,
         ]);
     }
 }

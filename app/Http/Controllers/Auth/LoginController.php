@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -22,18 +22,39 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // Only accounts explicitly marked as administrators may sign in here.
-        $credentials['is_admin'] = true;
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()
+                ->withErrors([
+                    'email' => 'These credentials do not match our records.',
+                ])
+                ->onlyInput('email');
+        }
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        $request->session()->regenerate();
 
+        $user = $request->user();
+
+        // Administrators go to the admin dashboard.
+        if ($user->is_admin) {
             return redirect()->intended(route('dashboard'));
         }
 
+        // Only active students can access the student portal.
+        $student = $user->student;
+
+        if ($user->isStudent() && $student?->status === 'active') {
+            return redirect()->route('portal.dashboard');
+        }
+
+        // Reject accounts without valid access.
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return back()
             ->withErrors([
-                'email' => 'These credentials do not match an administrator account.',
+                'email' => 'This account has no access.',
             ])
             ->onlyInput('email');
     }

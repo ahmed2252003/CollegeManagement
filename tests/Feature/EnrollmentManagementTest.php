@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\Department;
-use App\Models\Student;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\Enrollment;
+use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -78,7 +78,6 @@ class EnrollmentManagementTest extends TestCase
         ], $overrides));
     }
 
-
     // 1. Admin can view enrollment list.
     public function test_admin_can_view_enrollment_list(): void
     {
@@ -102,7 +101,6 @@ class EnrollmentManagementTest extends TestCase
             });
     }
 
-
     // 2. Admin can search enrollments by student name.
     public function test_admin_can_search_enrollments_by_student_name(): void
     {
@@ -123,7 +121,6 @@ class EnrollmentManagementTest extends TestCase
                     && $enrollments->items()[0]->id === $enrollment->id;
             });
     }
-
 
     // 3. Admin can filter enrollments.
     public function test_admin_can_filter_enrollments(): void
@@ -158,7 +155,6 @@ class EnrollmentManagementTest extends TestCase
             });
     }
 
-
     // 4. Admin can open enrollment creation form.
     public function test_admin_can_open_enrollment_creation_form(): void
     {
@@ -177,7 +173,6 @@ class EnrollmentManagementTest extends TestCase
                 return $courses->contains('id', $course->id);
             });
     }
-
 
     // 5. Admin can create an enrollment.
     public function test_admin_can_create_enrollment(): void
@@ -208,7 +203,6 @@ class EnrollmentManagementTest extends TestCase
         ]);
     }
 
-
     // 6. Admin can view enrollment details.
     public function test_admin_can_view_enrollment_details(): void
     {
@@ -230,7 +224,6 @@ class EnrollmentManagementTest extends TestCase
             });
     }
 
-
     // 7. Admin can open enrollment editing form.
     public function test_admin_can_open_enrollment_edit_form(): void
     {
@@ -248,7 +241,6 @@ class EnrollmentManagementTest extends TestCase
                 return $loadedEnrollment->is($enrollment);
             });
     }
-
 
     // 8. Admin can update enrollment information and status.
     public function test_admin_can_update_enrollment(): void
@@ -279,7 +271,6 @@ class EnrollmentManagementTest extends TestCase
         ]);
     }
 
-
     // 9. Duplicate enrollments are rejected.
     public function test_duplicate_enrollment_is_rejected(): void
     {
@@ -303,7 +294,6 @@ class EnrollmentManagementTest extends TestCase
 
         $this->assertDatabaseCount('enrollments', 1);
     }
-
 
     // 10. An enrollment can retain its existing unique combination.
     public function test_enrollment_can_be_updated_without_changing_unique_combination(): void
@@ -335,7 +325,6 @@ class EnrollmentManagementTest extends TestCase
         $this->assertDatabaseCount('enrollments', 1);
     }
 
-
     // 11. Invalid status and academic year are rejected.
     public function test_invalid_enrollment_data_is_rejected(): void
     {
@@ -360,7 +349,6 @@ class EnrollmentManagementTest extends TestCase
 
         $this->assertDatabaseCount('enrollments', 0);
     }
-
 
     // 12. Admin can delete an enrollment.
     public function test_admin_can_delete_enrollment(): void

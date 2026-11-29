@@ -14,6 +14,7 @@ use Illuminate\Validation\Rule;
 class ReportsController extends Controller
 {
     private const ENROLLMENT_STATUSES = ['enrolled', 'completed', 'dropped', 'pending'];
+
     private const STUDENT_STATUSES = ['active', 'inactive', 'graduated', 'suspended'];
 
     public function index(Request $request)
@@ -109,7 +110,7 @@ class ReportsController extends Controller
             ->with(['student.department', 'course.department'])
             ->orderBy('id');
 
-        $filename = 'college-enrollments-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'college-enrollments-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($query) {
             $handle = fopen('php://output', 'w');
@@ -153,7 +154,7 @@ class ReportsController extends Controller
         $filters = $this->validatedFilters($request);
         $query = Student::query()->with('department');
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function (Builder $builder) use ($search) {
                 $builder->where('first_name', 'like', "%{$search}%")
@@ -164,16 +165,16 @@ class ReportsController extends Controller
             });
         }
 
-        if (!empty($filters['department_id'])) {
+        if (! empty($filters['department_id'])) {
             $query->where('department_id', $filters['department_id']);
         }
 
-        if (!empty($filters['student_status'])) {
+        if (! empty($filters['student_status'])) {
             $query->where('status', $filters['student_status']);
         }
 
         $query->orderBy('id');
-        $filename = 'college-students-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'college-students-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($query) {
             $handle = fopen('php://output', 'w');
@@ -223,7 +224,7 @@ class ReportsController extends Controller
     {
         $query = Enrollment::query();
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function (Builder $builder) use ($search) {
                 $builder->whereHas('student', function (Builder $studentQuery) use ($search) {
@@ -241,39 +242,37 @@ class ReportsController extends Controller
             });
         }
 
-        if (!empty($filters['semester'])) {
+        if (! empty($filters['semester'])) {
             $query->where('semester', $filters['semester']);
         }
 
-        if (!empty($filters['academic_year'])) {
+        if (! empty($filters['academic_year'])) {
             $query->where('academic_year', $filters['academic_year']);
         }
 
-        if (!empty($filters['enrollment_status'])) {
+        if (! empty($filters['enrollment_status'])) {
             $query->where('status', $filters['enrollment_status']);
         }
 
-        if (!empty($filters['student_status'])) {
-            $query->whereHas('student', fn (Builder $studentQuery) =>
-                $studentQuery->where('status', $filters['student_status'])
+        if (! empty($filters['student_status'])) {
+            $query->whereHas('student', fn (Builder $studentQuery) => $studentQuery->where('status', $filters['student_status'])
             );
         }
 
-        if (!empty($filters['department_id'])) {
-            $query->whereHas('student', fn (Builder $studentQuery) =>
-                $studentQuery->where('department_id', $filters['department_id'])
+        if (! empty($filters['department_id'])) {
+            $query->whereHas('student', fn (Builder $studentQuery) => $studentQuery->where('department_id', $filters['department_id'])
             );
         }
 
-        if (!empty($filters['course_id'])) {
+        if (! empty($filters['course_id'])) {
             $query->where('course_id', $filters['course_id']);
         }
 
-        if (!empty($filters['date_from'])) {
+        if (! empty($filters['date_from'])) {
             $query->whereDate('enrolled_at', '>=', $filters['date_from']);
         }
 
-        if (!empty($filters['date_to'])) {
+        if (! empty($filters['date_to'])) {
             $query->whereDate('enrolled_at', '<=', $filters['date_to']);
         }
 
@@ -286,7 +285,7 @@ class ReportsController extends Controller
 
         // Prevent spreadsheet formula execution for values originating in the database.
         if (preg_match('/^[\t\r ]*[=+\-@]/', $text) === 1) {
-            return "'" . $text;
+            return "'".$text;
         }
 
         return $text;

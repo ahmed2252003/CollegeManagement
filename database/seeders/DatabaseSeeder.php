@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Department;
-use App\Models\Student;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\Enrollment;
+use App\Models\Student;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -37,7 +37,6 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Business Administration Department',
             ]
         );
-
 
         // 2. Students
 
@@ -76,7 +75,6 @@ class DatabaseSeeder extends Seeder
                 'status' => 'active',
             ]
         );
-
 
         // 3. Courses
 
@@ -119,7 +117,6 @@ class DatabaseSeeder extends Seeder
                 'credits' => 3,
             ]
         );
-
 
         // 4. Enrollments
 
