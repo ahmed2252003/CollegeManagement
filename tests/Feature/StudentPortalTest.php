@@ -284,4 +284,29 @@ class StudentPortalTest extends TestCase
 
         $this->assertAuthenticatedAs($admin);
     }
+
+    public function test_login_page_displays_correct_student_and_admin_content(): void
+    {
+        $response = $this->get(route('login'));
+
+        $response->assertOk()
+            ->assertSee('<title>Sign In | CollegeMS</title>', false)
+            ->assertSee('<h1>Sign in to CollegeMS</h1>', false)
+            ->assertSee('Authorized administrators and active students')
+            ->assertDontSee('Administrator sign in');
+
+        $html = $response->getContent();
+
+        preg_match('/<head\b[^>]*>(.*?)<\/head>/is', $html, $head);
+        preg_match('/<body\b[^>]*>(.*?)<\/body>/is', $html, $body);
+
+        $this->assertNotEmpty($head);
+        $this->assertNotEmpty($body);
+
+        $this->assertStringNotContainsString('<h1>', $head[1]);
+        $this->assertStringContainsString(
+            '<h1>Sign in to CollegeMS</h1>',
+            $body[1]
+        );
+    }
 }
