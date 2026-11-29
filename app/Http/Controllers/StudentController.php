@@ -65,7 +65,7 @@ class StudentController extends Controller
     /** Display one student and their enrolled courses. */
     public function show(Student $student): View
     {
-        $student->load(['department', 'courses']);
+        $student->load(['department', 'courses', 'user']);
 
         return view('students.show', compact('student'));
     }
